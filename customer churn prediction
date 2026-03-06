@@ -1,0 +1,38 @@
+import pandas as pd
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import LabelEncoder
+
+data = pd.read_csv("customer_churn_variables_dataset.csv")
+
+le_contract = LabelEncoder()
+le_churn = LabelEncoder()
+
+data['ContractType'] = le_contract.fit_transform(data['ContractType'])
+data['Churn'] = le_churn.fit_transform(data['Churn'])
+
+X = data[['Tenure', 'MonthlyCharges', 'ContractType']]
+y = data['Churn']
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+print("\nCustomer Churn Prediction System")
+
+tenure = int(input("Enter customer tenure (months): "))
+monthly_charges = float(input("Enter monthly charges: "))
+contract = input("Enter contract type (Month-to-month / One year / Two year): ")
+
+contract_encoded = le_contract.transform([contract])[0]
+
+input_data = [[tenure, monthly_charges, contract_encoded]]
+
+prediction = model.predict(input_data)
+
+result = le_churn.inverse_transform(prediction)
+
+print("\nPrediction:", result[0])
